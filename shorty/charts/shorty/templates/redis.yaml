@@ -1,0 +1,96 @@
+{{- if .Values.redis.enabled }}
+  {{- if .Values.redis.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis-data
+  labels:
+    app: shorty
+    component: redis
+resources:
+  requests:
+    cpu: "100m"
+    memory: "256Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.redis.persistence.size | quote }}
+---
+  {{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  labels:
+    app: shorty
+    component: redis
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: shorty
+      component: redis
+  template:
+    metadata:
+      labels:
+        app: shorty
+        component: redis
+    spec:
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image | quote }}
+          command:
+            - redis-server
+            {{- if .Values.redis.persistence.enabled }}
+            - "--appendonly"
+            - "yes"
+            {{- end }}
+          ports:
+            - name: redis
+              containerPort: 6379
+          volumeMounts:
+            {{- if .Values.redis.persistence.enabled }}
+            - name: redis-storage
+              mountPath: /data
+            {{- end }}
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+      volumes:
+        {{- if .Values.redis.persistence.enabled }}
+        - name: redis-storage
+          persistentVolumeClaim:
+            claimName: redis-data
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  labels:
+    app: shorty
+    component: redis
+spec:
+  type: ClusterIP
+  selector:
+    app: shorty
+    component: redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379
+  {{- end }}

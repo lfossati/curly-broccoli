@@ -1,0 +1,10 @@
+Your {{ .Chart.Name }} release has been deployed to namespace {{ .Release.Namespace }}.
+
+1. Forward local port 8080 to the shorty Service:
+   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ .Chart.Name }} 8080:{{ .Values.service.port }}
+
+2. Check health and shorten a URL:
+   curl -i http://localhost:8080/healthz
+   curl -X POST http://localhost:8080/shorten \
+     -H "Content-Type: application/json" \
+     -d '{"url":"https://kotlinlang.org/docs/home.html"}'

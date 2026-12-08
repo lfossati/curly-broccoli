@@ -1,0 +1,6 @@
+apiVersion: v2
+name: shorty
+description: Minimal Helm chart for the Kotlin/Ktor shorty URL shortener and Redis
+type: application
+version: 0.1.0
+appVersion: "0.1.1"

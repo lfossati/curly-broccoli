@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shorty-config
+  labels:
+    app: shorty
+data:
+  REDIS_HOST: {{ .Values.config.redisHost | quote }}
+  REDIS_PORT: {{ .Values.config.redisPort | quote }}
+  BASE_URL: {{ .Values.config.baseUrl | quote }}
+  URL_TTL_SECONDS: {{ .Values.config.urlTtlSeconds | quote }}
+  CODE_LENGTH: {{ .Values.config.codeLength | quote }}
+  APP_ENV: {{ .Values.config.appEnv | quote }}

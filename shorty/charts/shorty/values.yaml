@@ -1,0 +1,26 @@
+replicaCount: 2
+
+image:
+  repository: shorty
+  tag: "0.1.1"
+  pullPolicy: Never
+
+service:
+  type: LoadBalancer
+  port: 80
+  targetPort: 8080
+
+config:
+  redisHost: redis
+  redisPort: "6379"
+  baseUrl: "http://localhost:8080"
+  urlTtlSeconds: "86400"
+  codeLength: "6"
+  appEnv: "helm-lab"
+
+redis:
+  enabled: true
+  image: redis:7-alpine
+  persistence:
+    enabled: true
+    size: 1Gi

@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shorty-lab
+  labels:
+    app: shorty
+    env: lab
