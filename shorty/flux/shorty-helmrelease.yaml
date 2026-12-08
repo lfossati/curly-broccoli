@@ -1,0 +1,39 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: shorty
+  namespace: shorty-lab
+spec:
+  interval: 1m
+  targetNamespace: shorty-lab
+  createNamespace: true
+  chart:
+    spec:
+      chart: ./charts/shorty
+      sourceRef:
+        kind: GitRepository
+        name: shorty-repo
+        namespace: flux-system
+  values:
+    replicaCount: 1
+    image:
+      repository: shorty
+      tag: "0.1.1"
+      pullPolicy: Never
+    service:
+      type: LoadBalancer
+      port: 80
+      targetPort: 8080
+    config:
+      redisHost: redis
+      redisPort: "6379"
+      baseUrl: "http://localhost:8080"
+      urlTtlSeconds: "86400"
+      codeLength: "6"
+      appEnv: "flux-lab"
+    redis:
+      enabled: true
+      image: redis:7-alpine
+      persistence:
+        enabled: true
+        size: 1Gi
